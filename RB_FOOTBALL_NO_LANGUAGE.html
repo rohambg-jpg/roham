@@ -1,0 +1,710 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R.B FOOTBALL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#080808,#260000,#080808);color:white;font-family:Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:25px 10px;background:linear-gradient(90deg,#080808,#a90000,#080808);border-bottom:3px solid red}
+header h1{font-size:42px;margin:0;text-shadow:0 0 18px red}
+header p{color:#ddd;letter-spacing:3px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:15px}
+button,input,select{padding:12px;border:1px solid #ff3030;border-radius:8px;background:#171717;color:white;font-size:15px}
+button{cursor:pointer;background:#b00000;font-weight:bold}
+button:hover{background:#ed1515;transform:scale(1.03)}
+button:disabled{opacity:.4;cursor:not-allowed}
+main{max-width:950px;margin:auto;padding:15px}
+.panel{background:#151515;border:1px solid #7c1010;border-radius:14px;padding:20px;margin:15px 0;box-shadow:0 0 18px #330000}
+h2{color:#ff3434}
+.hidden{display:none!important}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.game-card{background:#202020;padding:22px;border-radius:12px;border:1px solid #9b1111;text-align:center}
+.game-card button{width:100%;margin-top:10px}
+.small{color:#aaa;font-size:13px}
+#message{font-size:23px;text-align:center;font-weight:bold;min-height:38px;color:#ff4242}
+#question{font-size:22px;line-height:1.5}
+.option{display:block;width:100%;margin:9px 0;text-align:left;background:#292929}
+.option.correct{background:#087b35}
+.option.wrong{background:#a00000}
+#quizResult{color:#20e66b;font-weight:bold;font-size:22px;text-align:center;min-height:30px}
+#goalArea{position:relative;width:min(500px,100%);height:260px;overflow:hidden;border-bottom:8px solid white;margin:25px auto;background:repeating-linear-gradient(90deg,#11632a 0 70px,#0c5423 70px 140px)}
+.net{position:absolute;left:13%;right:13%;top:12px;bottom:8px;border:7px solid white;border-bottom:0;background:repeating-linear-gradient(0deg,transparent 0 17px,#ffffff35 18px 19px),repeating-linear-gradient(90deg,transparent 0 17px,#ffffff35 18px 19px);box-shadow:0 0 8px #000}
+
+.keeper{
+ position:absolute;left:50%;bottom:7px;top:auto;width:100px;height:180px;
+ transform:translateX(-50%);z-index:4;
+ transition:left .58s cubic-bezier(.2,.75,.25,1),transform .58s cubic-bezier(.2,.75,.25,1);
+}
+.keeper .head{position:absolute;top:0;left:36px;width:29px;height:31px;border-radius:50%;background:#e8b58b;border:3px solid #222;z-index:3}
+.keeper .hair{position:absolute;top:-3px;left:35px;width:31px;height:13px;border-radius:50% 50% 10% 10%;background:#222;z-index:4}
+.keeper .face{position:absolute;top:12px;left:42px;font-size:10px;color:#222;z-index:5;letter-spacing:1px}
+.keeper .body{position:absolute;top:31px;left:28px;width:44px;height:62px;background:linear-gradient(90deg,#d9b900,#ffe52a,#d9b900);border:3px solid #222;border-radius:12px;z-index:2}
+.keeper .arm{position:absolute;top:39px;width:18px;height:58px;background:#f5d21b;border:3px solid #222;border-radius:13px;transform-origin:50% 8px;z-index:1}
+.keeper .arm.left{left:18px;transform:rotate(38deg)}
+.keeper .arm.right{right:18px;transform:rotate(-38deg)}
+.keeper .leg{position:absolute;top:88px;width:19px;height:62px;background:#eee;border:3px solid #222;border-radius:9px;z-index:1}
+.keeper .leg.left{left:30px;transform:rotate(7deg)}
+.keeper .leg.right{right:30px;transform:rotate(-7deg)}
+.keeper .boot{position:absolute;bottom:0;width:29px;height:13px;background:#222;border-radius:9px;z-index:2}
+.keeper .boot.left{left:18px}
+.keeper .boot.right{right:18px}
+.keeper.dive-left{left:23%;transform:translateX(-50%) rotate(-62deg) scale(1.04)}
+.keeper.dive-center{left:50%;transform:translateX(-50%) rotate(78deg) scale(1.04)}
+.keeper.dive-right{left:77%;transform:translateX(-50%) rotate(62deg) scale(1.04)}
+.ball{position:absolute;bottom:13px;left:50%;font-size:35px;transform:translateX(-50%);z-index:6;transition:left .72s cubic-bezier(.2,.7,.25,1),bottom .72s cubic-bezier(.2,.7,.25,1),transform .72s ease}
+.ball.kick-left{left:25%;bottom:157px;transform:translateX(-50%) scale(.82) rotate(260deg)}
+.ball.kick-center{left:50%;bottom:164px;transform:translateX(-50%) scale(.82) rotate(300deg)}
+.ball.kick-right{left:75%;bottom:157px;transform:translateX(-50%) scale(.82) rotate(340deg)}
+.ball.saved{bottom:78px!important;transform:translateX(-50%) scale(.92) rotate(180deg)!important}
+#fire{position:absolute;inset:0;display:none;z-index:8;font-size:65px;text-align:center;padding-top:50px;animation:flame .3s infinite alternate;background:#ff4b0028}
+@keyframes flame{to{filter:brightness(1.8)}}
+#truck{position:absolute;bottom:0;left:-180px;font-size:55px;z-index:10}
+#truck.arrive{animation:truck 4s forwards}
+@keyframes truck{0%{left:-180px}55%{left:40%}100%{left:120%}}
+#water{position:absolute;bottom:65px;left:35%;font-size:45px;display:none;z-index:11}
+#water.spray{display:block;animation:spray 1.5s infinite}
+@keyframes spray{to{transform:translateX(100px)}}
+.confetti{position:fixed;top:-20px;width:10px;height:15px;z-index:9999;pointer-events:none;animation:fall 2.5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+#hintCount{display:inline-block;margin:8px;color:#ffd84d}
+.exit-game{float:right;background:#333;border-color:#777;margin-left:10px}
+.exit-game:hover{background:#555}
+footer{text-align:center;color:#999;padding:25px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #444;text-align:center}
+#guessResult{min-height:30px;font-weight:bold;margin-top:12px}
+
+#guess .guess-top,#guess .guess-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.guess-card{max-width:650px;margin:14px auto;padding:18px;background:#202020;border:1px solid #6f1717;border-radius:12px;text-align:center}
+#clue{font-size:19px;line-height:1.55;margin:14px 0 18px}
+#extraHint{min-height:22px;color:#ffd84d;margin:8px}
+#playerAnswer{width:min(100%,430px);display:block;margin:14px auto}
+.guess-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.guess-actions button{min-width:130px}
+.guess-actions .secondary{background:#333;border-color:#777}
+#guessResult{text-align:center;min-height:30px;font-weight:bold;margin-top:12px}
+#guessScore{font-weight:bold;color:#ffd84d}
+#board th{color:#ffd84d}
+.game-card table{font-size:13px}.game-card td,.game-card th{padding:6px}.game-card{min-width:0}#visitorCounter{margin-top:7px;color:#ffe0e0;font-weight:bold}
+
+/* CLEAN LAYOUT UPDATE */
+body{line-height:1.65;letter-spacing:.1px}
+header{padding:30px 16px 24px}
+header h1{line-height:1.15;margin-bottom:8px}
+header p{margin:8px 0 4px;line-height:1.5}
+nav{align-items:center;gap:12px;padding:18px 12px;max-width:1100px;margin:auto}
+nav button{min-width:112px;min-height:44px;padding:11px 16px}
+nav label{background:#171717;border:1px solid #642020;border-radius:9px;padding:4px 9px;min-height:44px}
+main{max-width:1050px;padding:18px 20px 34px}
+.panel{padding:26px;margin:18px 0 24px;line-height:1.7}
+.panel h2{margin:4px 0 18px;line-height:1.3}
+.panel>p{margin:10px 0 18px}
+input,select,button{min-height:43px;line-height:1.35}
+input,select{max-width:100%;margin:5px 5px 10px 0}
+button{padding:11px 17px;margin:4px 3px}
+#home>label{display:inline-block;min-width:150px;margin:12px 5px 5px 0;font-weight:700}
+#accountWarning,#userStatus{display:block;margin:10px 0 16px;padding:9px 12px;background:#202020;border-left:3px solid #a90000;border-radius:6px;line-height:1.6}
+.card-grid{gap:18px;margin-top:22px;align-items:stretch}
+.game-card{padding:22px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:190px;line-height:1.6}
+.game-card h2,.game-card h3{margin:5px 0 8px;line-height:1.35}
+.game-card p{margin:4px 0 12px}
+.game-card button{margin-top:auto;min-height:45px}
+#quiz label{display:inline-block;margin:8px 8px 8px 0;font-weight:700}
+#quiz h3{margin:12px 0;line-height:1.4}
+#question{margin:22px 0 16px;padding:16px;background:#202020;border-radius:10px;line-height:1.75;overflow-wrap:anywhere}
+.option{padding:14px 16px;margin:10px 0;line-height:1.5;white-space:normal}
+#quizResult{padding:10px 4px;line-height:1.5}
+.guess-card{padding:24px;margin:18px auto;line-height:1.7}
+#clue{line-height:1.8;overflow-wrap:anywhere}
+.guess-top,.guess-bottom{padding:8px 0;line-height:1.5}
+#guessResult{padding:10px;line-height:1.6}
+#goalArea{border-radius:8px}
+#message{padding:10px 6px;line-height:1.5;overflow-wrap:anywhere}
+#directions{text-align:center;margin:14px 0}
+#directions button{min-width:105px;margin:6px}
+#leaderboard .game-card{justify-content:flex-start;overflow-x:auto}
+#leaderboard table{margin-top:8px;line-height:1.55}
+#leaderboard th,#leaderboard td{padding:10px 8px;overflow-wrap:anywhere}
+footer{line-height:1.9;padding:28px 15px;margin-top:20px;border-top:1px solid #451010}
+.exit-game{margin-top:0}
+@media(max-width:600px){header h1{font-size:34px}nav{gap:7px}nav button{flex:1 1 28%;min-width:95px;padding:9px 8px;font-size:13px}nav label{flex:1 1 100%;justify-content:center}main{padding:10px}.panel{padding:17px;margin:12px 0 18px}.game-card{min-height:160px}#goalArea{height:230px}.keeper{transform:translateX(-50%) scale(.9);transform-origin:bottom center}.keeper.dive-left{transform:translateX(-50%) rotate(-62deg) scale(.9)}.keeper.dive-center{transform:translateX(-50%) rotate(78deg) scale(.9)}.keeper.dive-right{transform:translateX(-50%) rotate(62deg) scale(.9)}}
+
+</style>
+</head>
+<body>
+
+<header>
+<h1>R.B FOOTBALL</h1>
+<p>THE WORLD OF FOOTBALL</p>
+<div class="small" id="visitorCounter">SITE VISITS: 0</div>
+</header>
+
+<nav>
+<button onclick="showPage('home')">HOME</button>
+<button onclick="showPage('quiz')">QUIZ</button>
+<button onclick="showPage('guess')">GUESS PLAYER</button>
+<button onclick="showPage('penalty')">PENALTY</button>
+<button onclick="showPage('leaderboard')">LEADERBOARD</button>
+
+</nav>
+
+<main>
+<section id="home" class="panel">
+<h2>WELCOME TO R.B FOOTBALL</h2>
+<p>Choose your favorite team and start playing!</p>
+<label>Username (required):</label>
+<input id="username" placeholder="Enter a unique username" maxlength="24">
+<button onclick="saveUser()">CREATE / LOGIN</button> <button onclick="deleteCurrentAccount()" style="background:#444;border-color:#888">DELETE MY ACCOUNT</button><br>
+<div id="accountWarning" class="small">Choose a unique username. Names are reserved until the account is deleted.</div>
+<label>Favorite Team:</label>
+<select id="team">
+<option>Real Madrid</option><option>Barcelona</option>
+<option>Manchester United</option><option>Manchester City</option>
+<option>Liverpool</option><option>Arsenal</option>
+<option>Bayern Munich</option><option>Paris Saint-Germain</option>
+<option>Other</option>
+</select>
+<div id="userStatus" class="small"></div>
+<div class="card-grid">
+<div class="game-card"><h2>⚽ FOOTBALL QUIZ</h2><p>Test your football knowledge.</p><button onclick="showPage('quiz')">PLAY QUIZ</button></div>
+<div class="game-card"><h2>🕵️ GUESS PLAYER</h2><p>Can you recognize the player?</p><button onclick="showPage('guess')">PLAY</button></div>
+<div class="game-card"><h2>🥅 PENALTY</h2><p>Can you beat the goalkeeper?</p><button onclick="showPage('penalty')">PLAY</button></div>
+</div>
+</section>
+
+<section id="quiz" class="panel hidden">
+<button class="exit-game" onclick="exitGame('quiz')">EXIT GAME ✕</button><h2>⚽ FOOTBALL QUIZ</h2>
+<label>Quiz time:</label>
+<select id="quizTime">
+<option value="10">10 seconds</option><option value="20">20 seconds</option>
+<option value="30" selected>30 seconds</option><option value="60">1 minute</option>
+<option value="120">2 minutes</option><option value="300">5 minutes</option>
+<option value="custom">Custom</option>
+</select>
+<input id="customTime" type="number" min="1" placeholder="Custom seconds" style="width:130px">
+<button onclick="startQuiz()">START QUIZ</button>
+<h3 id="examLabel"></h3><h3 id="timer"></h3><h3 id="quizProgress"></h3>
+<div id="question"></div><div id="options"></div><div id="quizResult"></div>
+</section>
+
+<section id="guess" class="panel hidden">
+<button class="exit-game" onclick="exitGame('guess')">EXIT GAME ✕</button><h2>🕵️ GUESS THE PLAYER</h2>
+<div class="guess-top"><span id="guessProgress">ROUND NOT STARTED</span><span id="hintCount">HINTS LEFT: 4 / 4</span></div>
+<div class="guess-card">
+<p class="small">READ THE CLUE AND IDENTIFY THE PLAYER</p>
+<p id="clue">Press START ROUND to begin.</p>
+<div id="extraHint" class="small"></div>
+<input id="playerAnswer" placeholder="Type the player's full name" autocomplete="off">
+<div class="guess-actions">
+<button onclick="checkPlayer()">SUBMIT ANSWER</button>
+<button onclick="useHint()">💡 USE HINT</button>
+<button class="secondary" onclick="nextGuessPlayer()">SKIP / NEXT</button>
+</div></div>
+<div id="guessResult"></div>
+<div class="guess-bottom"><span id="guessScore">Your points: 0</span><button onclick="startGuessRound()">START NEW ROUND</button></div>
+</section>
+
+<section id="penalty" class="panel hidden">
+<button class="exit-game" onclick="exitGame('penalty')">EXIT GAME ✕</button><h2>🥅 PENALTY SHOOTOUT</h2>
+<p>Shots: <b id="shots">0 / 3</b> | Goals: <b id="goals">0</b></p>
+<div id="goalArea">
+<div class="net"></div>
+<div id="keeper" class="keeper">
+ <div class="head"></div><div class="hair"></div><div class="face">• •</div>
+ <div class="body"></div>
+ <div class="arm left"></div><div class="arm right"></div>
+ <div class="leg left"></div><div class="leg right"></div>
+ <div class="boot left"></div><div class="boot right"></div>
+</div>
+<div id="ball" class="ball">⚽</div>
+<div id="fire">🔥🔥🔥</div>
+<div id="truck">🚒</div>
+<div id="water">💦💦💦</div>
+</div>
+<div id="message">Press START ROUND</div>
+<button id="startPenalty" onclick="startPenalty()">START ROUND</button>
+<div id="directions" class="hidden">
+<p>Choose where to shoot:</p>
+<button onclick="shoot('left')">LEFT</button>
+<button onclick="shoot('center')">CENTER</button>
+<button onclick="shoot('right')">RIGHT</button>
+</div>
+</section>
+
+<section id="leaderboard" class="panel hidden">
+<h2>🏆 LEADERBOARD</h2>
+<div class="card-grid">
+ <div class="game-card"><h3>FOUR-OPTION QUIZ</h3><div id="quizBoard"></div></div>
+ <div class="game-card"><h3>PENALTY</h3><div id="penaltyBoard"></div></div>
+ <div class="game-card"><h3>GUESS PLAYER</h3><div id="guessBoard"></div></div>
+</div>
+</section>
+</main>
+
+<footer>R.B FOOTBALL<br>SUPPORT: 09352359927</footer>
+
+<script>
+const questions=[
+ ["Which nation secured the 2022 FIFA World Cup after a dramatic final against France?",["Argentina","Croatia","Brazil","Portugal"],0],
+ ["The nickname 'Los Blancos' is most closely associated with which club?",["Atletico Madrid","Real Madrid","Sevilla","Valencia"],1],
+ ["Which player is widely identified by the initials and number CR7?",["Cristiano Ronaldo","Carlos Tevez","Cesc Fabregas","Claude Makelele"],0],
+ ["How many players from one team are normally on the pitch at the start of a match?",["Nine","Ten","Eleven","Twelve"],2],
+ ["Which national team has lifted the men's FIFA World Cup trophy the greatest number of times?",["Germany","Brazil","Italy","Argentina"],1],
+ ["At which stadium does Liverpool traditionally play its home matches?",["Goodison Park","Anfield","Old Trafford","Stamford Bridge"],1],
+ ["What is the official name of Real Madrid's home stadium?",["Santiago Bernabeu","Wanda Metropolitano","Camp Nou","Mestalla"],0],
+ ["Lionel Messi represents which national team?",["Uruguay","Chile","Argentina","Colombia"],2],
+ ["Which country hosted the 2022 FIFA World Cup?",["Qatar","Russia","South Africa","Japan"],0],
+ ["Which combination best describes Barcelona's traditional home colours?",["Blue and red","Black and gold","Green and white","Yellow and navy"],0],
+ ["Which player is primarily responsible for preventing the opposing team from scoring?",["Centre-forward","Goalkeeper","Winger","Attacking midfielder"],1],
+ ["How long is a standard senior football match, excluding added time and extra time?",["Two halves of 40 minutes","Two halves of 45 minutes","Three periods of 30 minutes","One period of 90 minutes"],1],
+ ["Bayern Munich is based in which German city?",["Berlin","Hamburg","Munich","Dortmund"],2],
+ ["Kylian Mbappe was born in which country?",["Belgium","France","Switzerland","Portugal"],1],
+ ["Which individual award is commonly presented to the world's outstanding footballer?",["Golden Glove","Ballon d'Or","European Golden Shoe","FIFA Club World Cup"],1],
+ ["Which national side won the 2018 FIFA World Cup in Russia?",["Croatia","France","Belgium","Germany"],1],
+ ["Lionel Messi became a global star during his early senior career at which club?",["Barcelona","Inter Milan","Paris Saint-Germain","Manchester City"],0],
+ ["In football terminology, what does a player achieve by scoring a hat-trick?",["Two goals in one match","Three goals in one match","Three assists in one match","A goal in three consecutive matches"],1],
+ ["Mohamed Salah is a forward for which national team?",["Algeria","Egypt","Tunisia","Morocco"],1],
+ ["Which English club is widely known by the nickname 'The Red Devils'?",["Liverpool","Manchester United","Arsenal","Tottenham Hotspur"],1],
+ ["Cristiano Ronaldo represents which country internationally?",["Spain","Portugal","Brazil","Argentina"],1],
+ ["Which footballer is often referred to as 'The Egyptian King'?",["Riyad Mahrez","Mohamed Salah","Sadio Mane","Achraf Hakimi"],1],
+ ["The Emirates Stadium is the home ground of which club?",["Chelsea","Arsenal","West Ham United","Newcastle United"],1],
+ ["What is awarded when a direct-free-kick offence by the defending team occurs inside its own penalty area?",["A corner kick","A penalty kick","A throw-in","A dropped ball"],1],
+ ["Which national team won UEFA Euro 2024?",["England","Spain","France","Germany"],1],
+ ["Gianluigi Buffon is particularly associated with which national team?",["Italy","Spain","Germany","Netherlands"],0],
+ ["What is the usual meaning of a referee showing a yellow card?",["The player is cautioned","A goal has been disallowed","The player is substituted automatically","The match has ended"],0],
+ ["Paris Saint-Germain, commonly shortened to PSG, is based in which city?",["Lyon","Marseille","Paris","Monaco"],2],
+ ["In which area is a goalkeeper generally permitted to handle the ball?",["The centre circle","Their own penalty area","The corner arc","The halfway line"],1],
+ ["Which country won the 2014 FIFA World Cup in Brazil?",["Germany","Brazil","Argentina","Spain"],0],
+ ["Which position is usually expected to operate closest to the opponent's goal?",["Centre-back","Striker","Goalkeeper","Defensive midfielder"],1],
+ ["What is the term for restarting play by kicking the ball from the corner arc?",["Goal kick","Corner kick","Throw-in","Free kick"],1],
+ ["Which competition is contested by Europe's leading domestic club sides?",["UEFA Champions League","FIFA World Cup","Copa America","UEFA Nations League"],0],
+ ["A player is in an offside position. When does this become an offside offence?",["They must be in their own half","They must become involved in active play","They must touch the goalkeeper","They must be the team captain"],1],
+ ["Which country is associated with the nickname 'A Seleção' in international football?",["Portugal","Brazil","France","Netherlands"],1],
+ ["What does the abbreviation VAR stand for in football?",["Video Assistant Referee","Verified Attack Review","Virtual Action Replay","Video Accuracy Report"],0],
+ ["Which player won the men's Ballon d'Or in 2023?",["Erling Haaland","Lionel Messi","Kylian Mbappe","Kevin De Bruyne"],1],
+ ["Which club is traditionally associated with the nickname 'The Old Lady'?",["AC Milan","Juventus","Inter Milan","Napoli"],1],
+ ["What is the maximum number of substitutions permitted in many modern top-level competitions, subject to competition rules?",["Three","Four","Five","Seven"],2],
+ ["Which national team won the 2021 Copa America, played in 2021?",["Brazil","Argentina","Uruguay","Chile"],1]
+];
+
+const players=[
+{name:"Cristiano Ronaldo",aliases:["ronaldo","cr7"],clue:"A Portuguese football icon of the modern era, known as CR7. He has played for Real Madrid, Manchester United and Juventus.",hints:["His initials are C.R.","He is widely known by the nickname CR7."]},
+{name:"Lionel Messi",aliases:["messi"],clue:"An Argentine legend of the modern era, famous for close control and playmaking. He spent many years at Barcelona before moving to Inter Miami.",hints:["His first name begins with L.","He won the 2022 FIFA World Cup with Argentina."]},
+{name:"Neymar",aliases:["neymar jr","neymar junior"],clue:"A Brazilian forward of the modern era. He starred at Santos and Barcelona, later played for Paris Saint-Germain, and is known for flair and creativity.",hints:["He was part of Barcelona's attacking trio with Messi and Suárez.","He is a current-era player, unlike the retired Brazilian legend Ronaldinho."]},
+{name:"Kylian Mbappe",aliases:["kylian mbappé","mbappe","mbappé"],clue:"A French forward of the modern era, renowned for explosive pace. He starred for Paris Saint-Germain and joined Real Madrid.",hints:["His surname starts with M.","He won the 2018 World Cup with France."]},
+{name:"Erling Haaland",aliases:["haaland"],clue:"A Norwegian striker of the modern era, known for his physical presence and prolific scoring for Manchester City.",hints:["His first name starts with E.","He previously played for Borussia Dortmund."]},
+{name:"Mohamed Salah",aliases:["salah"],clue:"An Egyptian forward of the modern era, celebrated at Liverpool and often called the Egyptian King.",hints:["His surname starts with S.","He is known for playing on the right wing."]},
+{name:"Luka Modric",aliases:["modric","luka modrić","modrić"],clue:"A Croatian midfielder of the modern era. He won the 2018 Ballon d'Or and became a Real Madrid legend.",hints:["His first name starts with L.","He is Croatian."]},
+{name:"Kevin De Bruyne",aliases:["de bruyne","kevin debruyne"],clue:"A Belgian playmaker of the modern era, famous for precise passing and assists, especially at Manchester City.",hints:["His surname begins with D.","He is Belgian."]},
+{name:"Zlatan Ibrahimovic",aliases:["ibrahimovic","zlatan ibrahimović","ibrahimović"],clue:"A Swedish striker who has retired. Known for spectacular goals and spells at Milan, PSG and Barcelona.",hints:["His first name begins with Z.","He is a retired Swedish football star."]},
+{name:"Ronaldinho",aliases:["ronaldinho gaucho"],clue:"A retired Brazilian attacking midfielder from an earlier generation and a Barcelona legend. Famous for his number 10 shirt, dazzling skills and trademark smile.",hints:["He won the 2005 Ballon d'Or.","He is a retired star from an earlier generation, not Neymar."]},
+{name:"Harry Kane",aliases:["kane"],clue:"An English striker of the modern era who moved from Tottenham Hotspur to Bayern Munich.",hints:["His first name begins with H.","He is England's captain."]},
+{name:"Vinicius Junior",aliases:["vinicius","vini jr","vinicius jr"],clue:"A Brazilian winger of the modern era who plays for Real Madrid and is known for acceleration and dribbling.",hints:["His first name begins with V.","Fans often shorten his name to Vini Jr."]},
+{name:"Jude Bellingham",aliases:["bellingham"],clue:"An English midfielder of the modern era who joined Real Madrid after playing for Borussia Dortmund.",hints:["His first name begins with J.","He wears number 5 for Real Madrid."]},
+{name:"Sadio Mane",aliases:["mane","sadio mané","mané"],clue:"A Senegalese forward of the modern era, formerly a key player for Liverpool.",hints:["His first name begins with S.","He won the Africa Cup of Nations with Senegal."]},
+{name:"Robert Lewandowski",aliases:["lewandowski"],clue:"A Polish striker of the modern era, renowned for elite finishing and spells at Bayern Munich and Barcelona.",hints:["His surname begins with L.","He scored five goals in nine minutes for Bayern in 2015."]},
+{name:"Ali Daei",aliases:["علی دایی","daei"],clue:"An Iranian striker from an earlier generation who led the national team attack. In his playing era, he was renowned as a world-record international goalscorer.",hints:["His surname begins with D.","He is one of the most famous former captains of Iran's national team."]},
+{name:"Mehdi Taremi",aliases:["طارمی","مهدی طارمی","taremi"],clue:"An Iranian striker of the current generation who represents the national team. He has played for major foreign clubs, including Inter Milan.",hints:["His surname begins with T.","He is a current-generation Iranian international forward."]}
+];
+
+let user=localStorage.getItem("rb_release_user")||"";
+const ACCOUNT_KEY="rb_release_accounts";
+const ATTEMPT_KEY="rb_release_empty_attempts";
+const BLOCK_KEY="rb_release_block_until";
+const VISIT_KEY="rb_release_visits";
+let quizQuestions=[],qIndex=0,qScore=0,qTimer=null,seconds=30,quizFinished=false,activeExam=1;
+const EXAM_SIZE=10;
+function examProgressKey(){return "rb_release_exam_progress_"+user.toLowerCase()}
+function getExamNumber(){return Math.max(1,Number(localStorage.getItem(examProgressKey())||1))}
+
+let guessPoints=0,guessDeck=[],guessIndex=0,guessCurrent=null,guessHints=4,guessAnswered=false,guessAdvanceTimer=null,guessHintStage=0;
+let shotCount=0,goalCount=0,roundActive=false,canShoot=false,shooting=false;
+
+document.getElementById("username").value=user;
+updateUser();
+document.getElementById("examLabel").textContent=user?"EXAM "+getExamNumber():"CREATE AN ACCOUNT TO PLAY";
+countVisit();
+
+function showPage(id){
+ if(id==="leaderboard")showBoard();
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+function exitGame(game){
+ if(game==="quiz"){
+  clearInterval(qTimer);qTimer=null;quizFinished=true;
+  document.getElementById("timer").textContent="Game exited.";
+  document.getElementById("options").innerHTML="";
+ }else if(game==="guess"){
+  clearTimeout(guessAdvanceTimer);guessAdvanceTimer=null;
+  guessCurrent=null;guessDeck=[];guessAnswered=true;
+  document.getElementById("playerAnswer").disabled=false;
+  document.getElementById("guessResult").textContent="You left the game.";
+ }else if(game==="penalty"){
+  roundActive=false;canShoot=false;shooting=false;
+  document.getElementById("directions").classList.add("hidden");
+  document.getElementById("startPenalty").disabled=false;
+  resetVisual();
+  document.getElementById("message").textContent="Game exited.";
+ }
+ showPage("home");
+}
+function saveUser(){
+ const name=document.getElementById("username").value.trim();
+ const today=new Date().toISOString().slice(0,10);
+ const blocked=JSON.parse(localStorage.getItem(BLOCK_KEY)||"{}");
+ if(blocked[today]){alert("Registration is locked for today after 20 empty-name attempts.");return;}
+ if(!name){
+  const attempts=JSON.parse(localStorage.getItem(ATTEMPT_KEY)||"{}");
+  attempts[today]=(attempts[today]||0)+1;localStorage.setItem(ATTEMPT_KEY,JSON.stringify(attempts));
+  document.getElementById("accountWarning").textContent="WARNING: Username is required. Attempt "+attempts[today]+" / 20.";
+  if(attempts[today]>=20){blocked[today]=true;localStorage.setItem(BLOCK_KEY,JSON.stringify(blocked));alert("20 empty-name attempts reached. Account registration is locked for today.");}
+  else alert("Username is required. Please enter at least one character.");
+  return;
+ }
+ const accounts=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||"[]");
+ const existing=accounts.find(a=>a.toLowerCase()===name.toLowerCase());
+ if(existing && existing.toLowerCase()!==user.toLowerCase()){
+  alert("This username is already taken. Choose another name, or sign in using the account already selected on this browser.");return;
+ }
+ if(!existing)accounts.push(name);
+ localStorage.setItem(ACCOUNT_KEY,JSON.stringify(accounts));
+ user=name;localStorage.setItem("rb_release_user",user);updateUser();
+ document.getElementById("examLabel").textContent="EXAM "+getExamNumber();
+ document.getElementById("accountWarning").textContent="Username saved. Your name is reserved until you delete this account.";
+ alert("Account ready!");
+}
+function deleteCurrentAccount(){
+ if(!user){alert("No active account to delete.");return;}
+ if(!confirm("Delete this account and free its username on this browser? Its local scores and progress will also be removed."))return;
+ const old=user, accounts=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||"[]").filter(a=>a.toLowerCase()!==old.toLowerCase());
+ localStorage.setItem(ACCOUNT_KEY,JSON.stringify(accounts));
+ ["quiz","penalty","guess"].forEach(t=>{let d=JSON.parse(localStorage.getItem("rb_release_"+t+"_scores")||"{}");delete d[old];localStorage.setItem("rb_release_"+t+"_scores",JSON.stringify(d));});
+ localStorage.removeItem(examProgressKey());localStorage.removeItem("rb_release_user");user="";document.getElementById("username").value="";updateUser();
+ document.getElementById("examLabel").textContent="CREATE AN ACCOUNT TO PLAY";alert("Account deleted. Username is now available again on this browser.");
+}
+function updateUser(){document.getElementById("userStatus").textContent=user?"Signed in as: "+user:"No account selected. Create a username to play."}
+function countVisit(){let n=Number(localStorage.getItem(VISIT_KEY)||0)+1;localStorage.setItem(VISIT_KEY,String(n));document.getElementById("visitorCounter").textContent="SITE VISITS ON THIS BROWSER: "+n;}
+function requireAccount(){if(!user){alert("Create an account with a username before playing.");showPage("home");return false;}return true;}
+
+function playTone(freq,duration,type="sine",volume=.08){
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=type;osc.frequency.value=freq;gain.gain.value=volume;
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();
+  gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);
+  osc.stop(ctx.currentTime+duration);
+  setTimeout(()=>ctx.close(),duration*1000+100);
+ }catch(e){}
+}
+function whistle(){
+ playTone(1800,.12,"sine",.09);
+ setTimeout(()=>playTone(2300,.2,"sine",.07),130);
+}
+function crowd(goal){
+ if(goal){
+  playTone(220,.6,"sawtooth",.04);
+  setTimeout(()=>playTone(330,.8,"triangle",.06),150);
+  setTimeout(()=>playTone(440,.6,"triangle",.04),300);
+ }else{
+  playTone(180,.45,"triangle",.07);
+  setTimeout(()=>playTone(130,.65,"triangle",.05),200);
+ }
+}
+
+// QUIZ
+function startQuiz(){
+ if(!requireAccount())return;
+ clearInterval(qTimer);qTimer=null;
+ let val=document.getElementById("quizTime").value;
+ seconds=val==="custom"?Number(document.getElementById("customTime").value):Number(val);
+ if(!seconds||seconds<1){alert("Enter a valid custom time.");return}
+ activeExam=getExamNumber();
+ const totalExams=Math.ceil(questions.length/EXAM_SIZE);
+ if(activeExam>totalExams){
+  document.getElementById("examLabel").textContent="ALL EXAMS COMPLETED";
+  document.getElementById("question").textContent="You have completed all available exams. Great work!";
+  document.getElementById("options").innerHTML="";
+  document.getElementById("quizResult").textContent="Your exam journey is complete.";
+  return;
+ }
+ quizQuestions=questions.slice((activeExam-1)*EXAM_SIZE,activeExam*EXAM_SIZE);
+ qIndex=0;qScore=0;quizFinished=false;
+ document.getElementById("examLabel").textContent="EXAM "+activeExam+" / "+totalExams;
+ document.getElementById("quizResult").textContent="";
+ document.getElementById("quizResult").style.color="#20e66b";
+ document.getElementById("timer").textContent=seconds+" s";
+ nextQuestion();
+ qTimer=setInterval(()=>{
+  seconds--;
+  document.getElementById("timer").textContent=seconds+" s";
+  if(seconds<=0)endQuiz();
+ },1000);
+}
+function nextQuestion(){
+ if(qIndex>=quizQuestions.length){endQuiz();return}
+ let q=quizQuestions[qIndex];
+ document.getElementById("quizProgress").textContent="Exam "+activeExam+" — Question "+(qIndex+1)+" / 10";
+ document.getElementById("question").textContent=q[0];
+ document.getElementById("options").innerHTML="";
+ q[1].forEach((op,i)=>{
+  let b=document.createElement("button");b.className="option";
+  b.textContent=String.fromCharCode(65+i)+". "+op;
+  b.onclick=()=>answer(i,b);
+  document.getElementById("options").appendChild(b);
+ });
+}
+function answer(i,button){
+ if(quizFinished||button.disabled)return;
+ let q=quizQuestions[qIndex];
+ document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+ if(i===q[2]){
+  qScore++;button.classList.add("correct");
+  document.getElementById("quizResult").textContent="✅ CORRECT! +1 POINT";
+  document.getElementById("quizResult").style.color="#20e66b";
+  celebrateCorrect();
+ }else{
+  button.classList.add("wrong");
+  document.querySelectorAll(".option")[q[2]].classList.add("correct");
+  document.getElementById("quizResult").textContent="❌ WRONG!";
+  document.getElementById("quizResult").style.color="#ff4444";
+ }
+ setTimeout(()=>{
+  if(quizFinished)return;
+  document.getElementById("quizResult").textContent="";
+  qIndex++;nextQuestion();
+ },900);
+}
+function endQuiz(){
+ if(quizFinished)return;
+ quizFinished=true;
+ clearInterval(qTimer);qTimer=null;
+ document.getElementById("timer").textContent="Exam finished!";
+ document.getElementById("question").textContent="EXAM "+activeExam+" SCORE: "+qScore+" / 10";
+ document.getElementById("options").innerHTML="";
+ document.getElementById("quizResult").textContent="Well played, "+user+"! Your next exam is ready.";
+ document.getElementById("quizResult").style.color="#20e66b";
+ saveScore("quiz",qScore);
+ localStorage.setItem(examProgressKey(),String(activeExam+1));
+ document.getElementById("quizProgress").textContent="Exam "+activeExam+" completed. Start again for Exam "+(activeExam+1)+".";
+}
+function celebrateCorrect(){
+ const colors=["#ff3333","#ffe600","#20e66b","#00cfff","#ff69b4"];
+ for(let i=0;i<65;i++){
+  const piece=document.createElement("div");piece.className="confetti";
+  piece.style.left=Math.random()*100+"vw";
+  piece.style.background=colors[Math.floor(Math.random()*colors.length)];
+  piece.style.animationDuration=(1.5+Math.random()*2)+"s";
+  piece.style.animationDelay=(Math.random()*.5)+"s";
+  document.body.appendChild(piece);setTimeout(()=>piece.remove(),4000);
+ }
+}
+
+// GUESS PLAYER — 10 questions and only 4 hints shared by the entire round
+function startGuessRound(){
+ if(!requireAccount())return;
+ clearTimeout(guessAdvanceTimer);
+ guessDeck=[...players].sort(()=>Math.random()-.5).slice(0,10);
+ guessIndex=0;guessHints=4;guessPoints=0;
+ document.getElementById("guessScore").textContent="Your points:"+" 0";
+ document.getElementById("guessResult").textContent="Round started — one answer per player.";
+ document.getElementById("guessResult").style.color="#20e66b";
+ showGuessPlayer();
+}
+function showGuessPlayer(){
+ clearTimeout(guessAdvanceTimer);
+ if(guessIndex>=guessDeck.length){
+  guessCurrent=null;
+  document.getElementById("guessProgress").textContent="ROUND COMPLETED — 10 / 10";
+  document.getElementById("clue").textContent="You completed all 10 questions!";
+  document.getElementById("extraHint").textContent="";
+  document.getElementById("guessResult").textContent="Final score: "+guessPoints+" / 10";
+  document.getElementById("playerAnswer").disabled=true;
+  document.getElementById("playerAnswer").value="";
+  document.getElementById("hintCount").textContent="HINTS LEFT: "+guessHints+" / 4";
+  saveScore("guess",guessPoints);
+  return;
+ }
+ guessCurrent=guessDeck[guessIndex];guessAnswered=false;guessHintStage=0;
+ document.getElementById("guessProgress").textContent="QUESTION "+(guessIndex+1)+" / 10";
+ document.getElementById("clue").textContent=guessCurrent.clue;
+ document.getElementById("extraHint").textContent="";
+ document.getElementById("playerAnswer").disabled=false;
+ document.getElementById("playerAnswer").value="";
+ document.getElementById("guessResult").textContent="";
+ document.getElementById("hintCount").textContent="HINTS LEFT: "+guessHints+" / 4 FOR THE WHOLE ROUND";
+}
+function nextGuessPlayer(){
+ if(!guessDeck.length){startGuessRound();return}
+ if(guessCurrent&&!guessAnswered){
+  guessAnswered=true;document.getElementById("playerAnswer").disabled=true;
+  document.getElementById("guessResult").textContent="Skipped. The answer was "+guessCurrent.name+".";
+  document.getElementById("guessResult").style.color="#ffb347";
+ }
+ clearTimeout(guessAdvanceTimer);
+ guessAdvanceTimer=setTimeout(()=>{guessIndex++;showGuessPlayer()},guessCurrent?650:0);
+}
+function useHint(){
+ if(!guessCurrent||guessAnswered)return;
+ if(guessHints<=0){document.getElementById("guessResult").textContent="No hints left for this round.";return}
+ const hints=guessCurrent.hints||[];
+ if(guessHintStage>=hints.length){document.getElementById("guessResult").textContent="No more hints for this player.";return}
+ guessHints--;guessHintStage++;
+ document.getElementById("extraHint").textContent="HINT "+guessHintStage+": "+hints[guessHintStage-1];
+ document.getElementById("hintCount").textContent="HINTS LEFT: "+guessHints+" / 4 FOR THE WHOLE ROUND";
+}
+function normalizePlayerAnswer(s){
+ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\u0600-\u06ff]/g,"").trim();
+}
+function checkPlayer(){
+ if(!guessCurrent){startGuessRound();return}
+ if(guessAnswered)return;
+ const answer=document.getElementById("playerAnswer").value.trim();
+ if(!answer){document.getElementById("guessResult").textContent="Type an answer first.";return}
+ const normalizedAnswer=normalizePlayerAnswer(answer);
+ const nameParts=guessCurrent.name.split(/\s+/).map(normalizePlayerAnswer);
+ const aliasValues=(guessCurrent.aliases||[]).map(normalizePlayerAnswer);
+ // Accept full name, first name, surname, or a listed nickname/alias.
+ const accepted=[normalizePlayerAnswer(guessCurrent.name),...nameParts,...aliasValues];
+ const correct=accepted.includes(normalizedAnswer);
+ guessAnswered=true;document.getElementById("playerAnswer").disabled=true;
+ if(correct){
+  guessPoints++;
+  document.getElementById("guessResult").textContent="✓ CORRECT! +1 POINT — "+guessCurrent.name;
+  document.getElementById("guessResult").style.color="#20e66b";
+  document.getElementById("guessScore").textContent="Your points:"+" "+guessPoints;
+  celebrateCorrect();
+ }else{
+  document.getElementById("guessResult").textContent="✗ INCORRECT — The answer was "+guessCurrent.name+".";
+  document.getElementById("guessResult").style.color="#ff5555";
+ }
+ guessAdvanceTimer=setTimeout(()=>{guessIndex++;showGuessPlayer()},1200);
+}
+document.getElementById("playerAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")checkPlayer()});
+
+// LEADERBOARD
+function saveScore(type,score){
+ if(!user)return;
+ let data=JSON.parse(localStorage.getItem("rb_release_"+type+"_scores")||"{}");
+ data[user]=(data[user]||0)+score;
+ localStorage.setItem("rb_release_"+type+"_scores",JSON.stringify(data));
+}
+function showBoard(type){
+ const types=["quiz","penalty","guess"];
+ types.forEach(t=>{
+  const data=JSON.parse(localStorage.getItem("rb_release_"+t+"_scores")||"{}");
+  const entries=Object.entries(data).sort((a,b)=>b[1]-a[1]);
+  const target=document.getElementById(t+"Board");
+  let html="";
+  if(!entries.length)html="<p class=\"small\">No scores yet.</p>";
+  else{
+   html+="<table><tr><th>#</th><th>Player</th><th>Points</th></tr>";
+   entries.forEach((e,i)=>{html+="<tr><td>"+(i+1)+"</td><td>"+escapeHTML(e[0])+"</td><td>"+e[1]+"</td></tr>";});
+   html+="</table>";
+  }
+  target.innerHTML=html;
+ });
+}
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// PENALTY
+function resetVisual(){
+ document.getElementById("keeper").className="keeper";
+ document.getElementById("ball").className="ball";
+ document.getElementById("fire").style.display="none";
+ document.getElementById("truck").className="";
+ document.getElementById("truck").style.left="-180px";
+ document.getElementById("water").className="";
+ document.getElementById("water").style.display="none";
+}
+function startPenalty(){
+ if(!requireAccount())return;
+ shotCount=0;goalCount=0;roundActive=true;canShoot=false;shooting=false;
+ resetVisual();updatePenalty();
+ document.getElementById("message").textContent="Get ready...";
+ document.getElementById("startPenalty").disabled=true;
+ document.getElementById("directions").classList.add("hidden");
+ prepareShot();
+}
+function updatePenalty(){
+ document.getElementById("shots").textContent=shotCount+" / 3";
+ document.getElementById("goals").textContent=goalCount;
+}
+function prepareShot(){
+ canShoot=false;
+ document.getElementById("directions").classList.add("hidden");
+ document.getElementById("message").textContent="📣 REFEREE WHISTLE!";
+ whistle();
+ setTimeout(()=>{
+  if(!roundActive)return;
+  canShoot=true;
+  document.getElementById("message").textContent="SHOOT NOW!";
+  document.getElementById("directions").classList.remove("hidden");
+ },650);
+}
+function shoot(direction){
+ if(!roundActive||!canShoot||shooting)return;
+ canShoot=false;shooting=true;
+ document.getElementById("directions").classList.add("hidden");
+ const keeperDirection=["left","center","right"][Math.floor(Math.random()*3)];
+ const keeper=document.getElementById("keeper");
+ const ball=document.getElementById("ball");
+ keeper.className="keeper dive-"+keeperDirection;
+ ball.className="ball kick-"+direction;
+ const goal=keeperDirection!==direction;
+ if(!goal)ball.classList.add("saved");
+ setTimeout(()=>{
+  if(!roundActive)return;
+  if(goal){
+   goalCount++;
+   document.getElementById("message").textContent="⚽ GOOOOOOOAL!!!";
+   crowd(true);
+  }else{
+   document.getElementById("message").textContent="SAVED! NOOOO!";
+   crowd(false);
+  }
+  shotCount++;updatePenalty();
+  setTimeout(()=>{
+   if(!roundActive)return;
+   shooting=false;
+   if(shotCount>=3)finishPenalty();
+   else{
+    resetVisual();
+    document.getElementById("message").textContent="Next shot!";
+    prepareShot();
+   }
+  },1050);
+ },720);
+}
+function finishPenalty(){
+ roundActive=false;canShoot=false;
+ document.getElementById("startPenalty").disabled=false;
+ document.getElementById("directions").classList.add("hidden");
+ saveScore("penalty",goalCount);
+ if(goalCount===3){
+  document.getElementById("message").textContent="🔥 PERFECT HAT-TRICK! FIRE IN THE NET!";
+  document.getElementById("fire").style.display="block";
+  document.getElementById("truck").classList.add("arrive");
+  setTimeout(()=>document.getElementById("water").classList.add("spray"),1700);
+  setTimeout(()=>{
+   document.getElementById("fire").style.display="none";
+   document.getElementById("water").classList.remove("spray");
+  },4500);
+ }else{
+  document.getElementById("message").textContent="ROUND FINISHED! GOALS: "+goalCount+" / 3";
+ }
+}
+
+
+
+</script>
+</body>
+</html>
+
+
